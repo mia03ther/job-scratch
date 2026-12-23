@@ -10,7 +10,8 @@ var CONFIG = {
     { name: "dafeiyu-wechat", what: "大肥鱼，能群聊能私聊的微信机器人", url: "https://github.com/mia03ther/dafeiyu-wechat" }
   ],
   // 社群：填 url（邀请链接）或 qr（二维码图片路径，如 "qr.png"）。都空着时，会引导大家去推特私信你进群。
-  community: { name: "吹水群", url: "", qr: "" },
+  // until 是二维码最后有效日，过了这天页面会自动藏起二维码。换新码：替换 qr.png，再改 until。
+  community: { name: "迈阿醚 TML 后台", url: "", qr: "qr.png", until: "2026-12-30" },
   // 发布后填正式网址，会印在分享图上，例如 "https://mia03ther.github.io/job-scratch/"
   siteUrl: "https://mia03ther.github.io/job-scratch/"
 };

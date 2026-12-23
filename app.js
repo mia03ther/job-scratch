@@ -203,10 +203,11 @@
   }
 
   function me() {
-    var c = CONFIG, g = c.community, ext = ' target="_blank" rel="noopener"';
+    var c = CONFIG, g = Object.assign({}, c.community), ext = ' target="_blank" rel="noopener"';
+    if (g.until && Date.now() > new Date(g.until + "T23:59:59+08:00").getTime()) g.qr = "";
     return '<section class="me"><h2>做这张票的人：' + c.name + "</h2><p>" + c.intro + "</p><ul>" +
       c.projects.map(function (p) { return '<li><a href="' + p.url + '"' + ext + "><b>" + p.name + "</b></a>：" + p.what + "</li>"; }).join("") + "</ul>" +
-      '<p style="margin-bottom:20px">' + (g.url || g.qr ? "进" + g.name + "聊工作、聊 AI、纯聊天都行。" : "想进" + g.name + "？推特私信我“刮刮乐”，我拉你。聊工作、聊 AI、纯聊天都行。") + "</p>" +
+      '<p style="margin-bottom:20px">' + (g.url || g.qr ? "进微信群“" + g.name + "”，聊工作、聊 AI、纯吹水都行。满 18 岁再进。" + (g.qr ? "微信扫码，手机上可以长按识别。" : "") : "想进微信群“" + g.name + "”？推特私信我“刮刮乐”，我拉你。聊工作、聊 AI、纯吹水都行。满 18 岁再进。") + "</p>" +
       (g.qr ? '<img src="' + g.qr + '" alt="' + g.name + '二维码">' : "") + '<div class="row">' + (g.url ? '<a class="btn main" href="' + g.url + '"' + ext + ">进群</a>" : "") +
       '<a class="btn' + (g.url ? "" : " main") + '" href="https://x.com/' + c.twitter + '"' + ext + ">推特 @" + c.twitter + '</a><a class="btn" href="' + c.github + '"' + ext + ">GitHub</a>" + (c.blog ? '<a class="btn" href="' + c.blog + '"' + ext + ">个人主页</a>" : "") + "</div></section>";
   }
