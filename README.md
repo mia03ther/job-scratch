@@ -29,6 +29,7 @@ node --test
 - `config.js`：名字、推特、GitHub、项目、社群链接或二维码
 - `data.js`：题目和职业库
 - `engine.js`：匹配算法和 JD 生成
+- `art.js`：花纹、图标、六边形和刮层
 
 ## 依据和局限
 
