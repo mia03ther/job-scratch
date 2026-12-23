@@ -40,4 +40,6 @@ node --test
 
 This project includes information from the O*NET 31.1 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA). Used under the [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) license. O*NET® is a trademark of USDOL/ETA. MIA_Ether has modified all or some of this information. USDOL/ETA has not approved, endorsed, or tested these modifications.
 
+标题字体裁剪自 [得意黑 Smiley Sans](https://github.com/atelier-anchor/smiley-sans)，使用 [SIL OFL 1.1](fonts/OFL.txt)。改了题目或职业名后，用 `python tools/font.py <SmileySans-Oblique.ttf>` 重新裁剪。
+
 代码使用 [MIT 许可证](LICENSE)。

@@ -45,7 +45,7 @@ var Art = (function () {
     points(null, keys, cx, cy, r + 14).forEach(function (p, i) {
       var k = keys[i], x = p[0], y = p[1], side = Math.abs(x - cx) > r * .9, at = side ? (x < cx ? "end" : "start") : "middle";
       y += side ? -4 : y < cy ? -8 : 16;
-      s += '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + at + '" font-size="18" font-weight="700" fill="' + INK + '">' + names[k] + (side ? '<tspan x="' + x.toFixed(1) + '" dy="23"' : ' <tspan') + ' font-weight="900">' + scores[k] + "</tspan></text>";
+      s += '<text x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" text-anchor="' + at + '" font-size="21" font-weight="700" fill="' + INK + '">' + names[k] + (side ? '<tspan x="' + x.toFixed(1) + '" dy="23"' : ' <tspan') + ' font-weight="900">' + scores[k] + "</tspan></text>";
     });
     return '<svg class="hex" viewBox="0 0 400 344" role="img" aria-label="兴趣分数，满分 20：' + keys.map(function (k) { return names[k] + scores[k]; }).join("，") + '">' + s + "</svg>";
   }
@@ -69,6 +69,7 @@ var Art = (function () {
   }
 
   // 刮层
+  var rubbed = false;
   var SILVER = ["#aeb7ba", "#8f9a9e", "#d5dbdc"];
   function coat(zone, label, done, grand) {
     var c = document.createElement("canvas"), g = c.getContext("2d", { willReadFrequently: true }), w = zone.clientWidth, h = zone.clientHeight, k = Math.min(devicePixelRatio || 1, 2), i;
@@ -80,14 +81,14 @@ var Art = (function () {
     // 刮层上的细波纹
     g.strokeStyle = "rgba(11,63,51,.13)"; g.lineWidth = 1;
     for (var y = -10; y < h + 10; y += 9) { g.beginPath(); for (var x = 0; x <= w; x += 6) g.lineTo(x, y + 5 * Math.sin(x / 22 + y / 9)); g.stroke(); }
-    var f = getComputedStyle(document.body).fontFamily; g.font = "900 26px " + f;
+    var f = '"Job Scratch Title", ' + getComputedStyle(document.body).fontFamily; g.font = "900 30px " + f;
     var tw = g.measureText(label).width + 52;
     g.fillStyle = INK; g.beginPath(); g.roundRect(w / 2 - tw / 2, h / 2 - 28, tw, 56, 28); g.fill();
     g.fillStyle = YEL; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(label, w / 2, h / 2 + 1);
     zone.appendChild(c);
     var last = null, fin = false, moved = 0;
     function finish() {
-      if (fin) return; fin = true; c.classList.add("gone"); setTimeout(function () { c.remove(); }, 500);
+      if (fin) return; fin = rubbed = true; c.classList.add("gone"); setTimeout(function () { c.remove(); }, 500);
       if (grand) { var b = zone.getBoundingClientRect(); shed(b.left + b.width / 2, b.top + b.height / 2, 90, [YEL, INK, "#fff", "#e98aa1"], 22); }
       done();
     }
@@ -107,12 +108,12 @@ var Art = (function () {
       for (var i = 3; i < d.length; i += 160) { n++; if (d[i] < 40) clear++; }
       if (clear / n > .42) finish();
     }
-    c.addEventListener("pointerdown", function (e) { last = pt(e); try { c.setPointerCapture(e.pointerId); } catch (x) {} rub(e); });
+    c.addEventListener("pointerdown", function (e) { rubbed = true; last = pt(e); try { c.setPointerCapture(e.pointerId); } catch (x) {} rub(e); });
     c.addEventListener("pointermove", function (e) { if (last) rub(e); });
     c.addEventListener("pointerup", check); c.addEventListener("pointercancel", check);
     return finish;
   }
 
-  var stamp = '<svg class="stamp" viewBox="0 0 160 160" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="80" cy="80" r="74" stroke-width="5"/><circle cx="80" cy="80" r="64" stroke-width="2"/></g><g fill="currentColor" text-anchor="middle" font-weight="900"><text x="80" y="93" font-size="36">已兑奖</text><text x="80" y="50" font-size="16">职业刮刮乐</text><text x="80" y="126" font-size="16">祝你上岸</text></g></svg>';
-  return { icon: icon, rosette: rosette, hexagon: hexagon, coat: coat, stamp: stamp, WORD: WORD, RINGS: RINGS, points: points };
+  var stamp = '<svg class="stamp" viewBox="0 0 160 160" aria-hidden="true"><g fill="none" stroke="currentColor"><circle cx="80" cy="80" r="74" stroke-width="5"/><circle cx="80" cy="80" r="64" stroke-width="2"/></g><g fill="currentColor" text-anchor="middle" font-weight="900"><text x="80" y="95" font-size="42">已兑奖</text><text x="80" y="50" font-size="18">职业刮刮乐</text><text x="80" y="126" font-size="18">祝你上岸</text></g></svg>';
+  return { touched: function () { return rubbed; }, icon: icon, rosette: rosette, hexagon: hexagon, coat: coat, stamp: stamp, WORD: WORD, RINGS: RINGS, points: points };
 })();

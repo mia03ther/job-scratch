@@ -8,6 +8,8 @@
   };
   var S = blank(), shared = null, busy = false;
   try { S = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+  // 刮层和票面图是画出来的，字体晚到时要重画一次；最多等 8 秒
+  var titleFont = Promise.race([document.fonts ? document.fonts.load('900 30px "Job Scratch Title"', "刮").catch(function () {}) : null, new Promise(function (r) { setTimeout(r, 8000); })]);
   function save() { if (!shared) try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
 
   function $(q, r) { return (r || app).querySelector(q); }
@@ -131,7 +133,7 @@
     var t = "我在职业刮刮乐刮出了头奖：" + top[0].job.zh + "（" + code + "，" + o.type + "）。你适合干哪行？ @" + CONFIG.twitter;
     $("#tw").href = "https://twitter.com/intent/tweet?text=" + encodeURIComponent(t) + (link(o) ? "&url=" + encodeURIComponent(link(o)) : "");
     on("#lnk", function () { var l = link(o); if (l) copy(l, "链接已复制，里面不含年龄和薪资"); else toast("本地打开时没有网址，发布上线后就能复制"); });
-    on("#img", function () { picture(top, code, o); });
+    on("#img", function () { titleFont.then(function () { picture(top, code, o); }); });
   }
   function choose(id, list, o) {
     if (S.job !== id) { S.job = id; S.have = []; }
@@ -195,9 +197,9 @@
 
   // 票面图片
   function picture(top, code, o) {
-    var c = document.createElement("canvas"), g = c.getContext("2d"), f = getComputedStyle(document.body).fontFamily, ink = "#0b3f33";
+    var c = document.createElement("canvas"), g = c.getContext("2d"), sys = getComputedStyle(document.body).fontFamily, f, ink = "#0b3f33";
     c.width = 1080; c.height = 1440;
-    function text(t, x, y, size, w, max) { do { g.font = (w || 900) + " " + size + "px " + f; size -= 2; } while (g.measureText(t).width > (max || 800) && size > 18); g.fillText(t, x, y); }
+    function text(t, x, y, size, w, max) { f = w === 400 ? sys : '"Job Scratch Title", ' + sys; do { g.font = (w || 900) + " " + size + "px " + f; size -= 2; } while (g.measureText(t).width > (max || 800) && size > 18); g.fillText(t, x, y); }
     function rings(x, y, k, color) { g.save(); g.translate(x, y); g.scale(k, k); g.strokeStyle = color; g.lineWidth = 1.2; Art.RINGS.forEach(function (d) { g.stroke(new Path2D(d)); }); g.restore(); }
     function shape(p) { g.beginPath(); p.forEach(function (q) { g.lineTo(q[0], q[1]); }); g.closePath(); }
     g.fillStyle = "#f6b8c6"; g.fillRect(0, 0, 1080, 1440);
@@ -225,4 +227,5 @@
   }
   function hash() { shared = E.decode((location.hash.match(/^#r=(.+)$/) || [])[1]); if (shared) { S.job = null; S.have = []; } render(); }
   addEventListener("hashchange", hash); hash();
+  titleFont.then(function () { if ((S.view === "home" || S.view === "result" || shared) && !Art.touched()) { var y = scrollY; render(); scrollTo({ top: y, behavior: "instant" }); } });
 })();
